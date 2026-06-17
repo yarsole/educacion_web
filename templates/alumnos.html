@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-4 col-lg-5">
+        <div class="card card-premium">
+            <div class="card-premium-header">
+                <i class="bi bi-plus-lg me-2"></i>Matrícula de Alumno
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('alumnos') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Matrícula Escolar</label>
+                        <input type="text" class="form-control" name="matricula" required placeholder="Ej: MAT-2026X">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Nombre(s)</label>
+                        <input type="text" class="form-control" name="nombres" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Apellidos</label>
+                        <input type="text" class="form-control" name="apellidos" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Email Institucional</label>
+                        <input type="email" class="form-control" name="correo" required placeholder="ejemplo@edu.com">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted">Fecha de Nacimiento</label>
+                        <input type="date" class="form-control" name="fecha_nacimiento" required>
+                    </div>
+                    <button type="submit" class="btn btn-premium w-100 shadow-sm">Confirmar Inscripción</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7">
+        <div class="card card-premium p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="m-0 fw-bold text-dark"><i class="bi bi-people me-2 text-muted"></i>Alumnos Registrados</h5>
+                <span class="badge rounded-pill px-3 py-2" style="background: rgba(0, 168, 168, 0.1); color: var(--brand-primary)">Total: {{ alumnos|length }}</span>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover table-premium align-middle m-0">
+                    <thead>
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Estudiante</th>
+                            <th>Contacto</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alumno in alumnos %}
+                        <tr>
+                            <td class="fw-bold" style="color: var(--brand-primary)">{{ alumno.matricula }}</td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ alumno.nombres }}</div>
+                                <div class="small text-muted">{{ alumno.apellidos }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-medium">{{ alumno.correo }}</div>
+                                <div class="text-muted" style="font-size: 0.8rem;">Nacimiento: {{ alumno.fecha_nacimiento }}</div>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group shadow-sm" style="border-radius: 8px; overflow:hidden;">
+                                    <button class="btn btn-sm btn-white border" data-bs-toggle="modal" data-bs-target="#modalAlumno{{ alumno._id }}" style="background: white;"><i class="bi bi-pencil text-secondary"></i></button>
+                                    <a href="{{ url_for('eliminar_alumno', id=alumno._id) }}" class="btn btn-sm btn-white border" style="background: white;" onclick="return confirm('¿Eliminar definitivamente?');"><i class="bi bi-trash3-fill text-danger"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <div class="modal fade" id="modalAlumno{{ alumno._id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                                    <div class="modal-header border-0 bg-light p-4">
+                                        <h5 class="modal-title fw-bold text-dark">Editar Información</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form action="{{ url_for('editar_alumno', id=alumno._id) }}" method="POST">
+                                        <div class="modal-body p-4">
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold text-muted">Nombres</label>
+                                                <input type="text" class="form-control" name="nombres" value="{{ alumno.nombres }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold text-muted">Apellidos</label>
+                                                <input type="text" class="form-control" name="apellidos" value="{{ alumno.apellidos }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold text-muted">Correo</label>
+                                                <input type="email" class="form-control" name="correo" value="{{ alumno.correo }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold text-muted">Fecha Nacimiento</label>
+                                                <input type="date" class="form-control" name="fecha_nacimiento" value="{{ alumno.fecha_nacimiento }}" required>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer border-0 p-4 pt-0">
+                                            <button type="button" class="btn btn-light" style="border-radius:10px;" data-bs-dismiss="modal">Cerrar</button>
+                                            <button type="submit" class="btn btn-premium">Guardar Cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
